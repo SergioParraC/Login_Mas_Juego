@@ -22,6 +22,7 @@ namespace Login
 
         private void buttonAceptar_Click(object sender, EventArgs e)
         {
+
             string username = textBoxUsuario.Text;
             string contrasena = textBoxConstrasegna.Text;
             string mensaje = val.Acceso(username, contrasena);
@@ -32,6 +33,7 @@ namespace Login
             else
             {
                 MessageBox.Show("¡Inicio de sesión exitoso!");
+                Sesion.UsuarioActual = username;
                 For_Main main = new For_Main();
                 main.Show();
                 this.Hide();

@@ -23,5 +23,13 @@ namespace Fachada
         {
             return val.ValidarNombreUsuario(username);
         }
+        public (string usuario, int puntaje)ConsultarTopUsuario()
+        {
+            return val.ConsultarTopUsuario();
+        }
+        public string GuardarNuevoPuntaje(string username, int puntaje)
+        {
+            return val.GuardarNuevoPuntaje(username, puntaje);
+        }
     }
 }

@@ -15,6 +15,7 @@ namespace Fundacionales
 {
     public class ValidarUsuario
     {
+        private string conexion = "Server=localhost;Database=login;Uid=root;Pwd=;";
         // Encriptado y desencriptado de contraseñas
         private static string HashContrasegna(string password)
         {
@@ -46,7 +47,7 @@ namespace Fundacionales
         }
         public string CrearUsuario(string username, string contrasegna)
         {
-            string conexion = "Server=localhost;Database=login;Uid=root;Pwd=;";
+            
             string contrasegnaHash = HashContrasegna(contrasegna);
             using (MySqlConnection conn = new MySqlConnection(conexion))
             {
@@ -75,7 +76,6 @@ namespace Fundacionales
 
         public string ValidarNombreUsuario(string username)
         {
-            string conexion = "Server=localhost;Database=login;Uid=root;Pwd=;";
             using (MySqlConnection conn = new MySqlConnection(conexion))
             {
                 try
@@ -102,7 +102,6 @@ namespace Fundacionales
 
         public string Acceso(string username, string contrasegna)
         {
-            string conexion = "Server=localhost;Database=login;Uid=root;Pwd=;";
             using (MySqlConnection conn = new MySqlConnection(conexion))
             {
                 try
@@ -135,6 +134,63 @@ namespace Fundacionales
                 }
             }
         }
+        public (string usuario, int puntaje)ConsultarTopUsuario()
+        {
+            using (MySqlConnection conn = new MySqlConnection(conexion))
+            {
+                try
+                {
+                    conn.Open();
+                    using (MySqlCommand cmd = new MySqlCommand("sp_top_usuario", conn))
+                    {
+                        cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                        MySqlParameter username = new MySqlParameter("@p_username", MySqlDbType.VarChar, 100);
+                        MySqlParameter puntaje = new MySqlParameter("@p_puntaje", MySqlDbType.VarChar, 100);
+                        username.Direction = ParameterDirection.Output;
+                        puntaje.Direction = ParameterDirection.Output;
+                        cmd.Parameters.Add(username);
+                        cmd.Parameters.Add(puntaje);
+                        cmd.ExecuteNonQuery();
+                        {
+                            int valor = Convert.ToInt32(puntaje.Value.ToString());
+                            return (username.Value.ToString(), valor);
+                        }
+
+                    }
+                }
+                catch (Exception ex)
+                {
+                    return ("Error: " + ex.Message, 0);
+                }
+            }
+        }
+        public string GuardarNuevoPuntaje(string username, int puntaje)
+        {
+            using (MySqlConnection conn = new MySqlConnection(conexion))
+            {
+                try
+                {
+                    conn.Open();
+                    using (MySqlCommand cmd = new MySqlCommand("sp_guardar_puntaje", conn))
+                    {
+                        cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                        cmd.Parameters.AddWithValue("@p_username", username);
+                        cmd.Parameters.AddWithValue("@p_puntaje", puntaje);
+                        MySqlParameter resultado = new MySqlParameter("@p_resultado", MySqlDbType.VarChar, 100);
+                        resultado.Direction = ParameterDirection.Output;
+                        cmd.Parameters.Add(resultado);
+                        cmd.ExecuteNonQuery();
+                        string mensaje = resultado.Value.ToString();
+                        return mensaje;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    return "Error: " + ex.Message;
+                }
+            }
+        }
+
 
     }
 }

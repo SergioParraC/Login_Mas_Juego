@@ -117,7 +117,7 @@
             this.Controls.Add(this.textBoxUsuario);
             this.Controls.Add(this.labelUsuario);
             this.Name = "For_CrearUsuario";
-            this.Text = "For_CrearUsuario";
+            this.Text = "Crear  Usuario";
             this.ResumeLayout(false);
             this.PerformLayout();
 
